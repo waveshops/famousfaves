@@ -86,24 +86,73 @@ ROOMS.forEach((r, i) => {
       const t = loader.load(`./photos/${r.id}-${n + 1}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       const p = plane(f, pw, ph, flat({ map: t }), 0, ph / 2 + 0.035, 0.02); p.userData = { room: i, photo: n }; hits.push(p);
     } else {
-      const pr = r.p[n], o = new THREE.Group(); SHAPES[pr.k](o, r, m); const bb = new THREE.Box3().setFromObject(o).getSize(V()), k = Math.min(0.56 / bb.y, 0.74 / bb.x, 0.3 / bb.z, 1.7); o.scale.multiplyScalar(k); o.position.set(x, y + 0.17, z - 0.02); g.add(o); pr.obj = o;
+      const pr = r.p[n], o = new THREE.Group(); SHAPES[pr.k](o, r, m); const bb = new THREE.Box3().setFromObject(o).getSize(V()), k = Math.min(0.56 / bb.y, 0.74 / bb.x, 0.3 / bb.z, 1.7); o.scale.multiplyScalar(k); o.position.set(x, y + 0.17, z - 0.02); g.add(o); pr.obj = o; pr.k = o.scale.clone(); pr.y = y; pr.x = x;
       const tw = 1.08, th = 0.18; plane(g, tw, th, flat({ map: ctex(864, 144, (k, w, h) => { k.fillStyle = '#fff'; k.fillRect(0, 0, w, h); k.strokeStyle = r.c; k.lineWidth = 6; k.strokeRect(3, 3, w - 6, h - 6); k.fillStyle = '#1d1420'; fitText(k, pr.t, w / 2, h / 2 + 2, w * 0.93, h * 0.86, `700 $px ${BODY}`, 64, 2); }) }), x, y + 0.075, SZ + 0.187);
       const hit = plane(g, 1.16, 0.8, flat({ transparent: true, opacity: 0, depthWrite: false }), x, y + 0.4, SZ + 0.2); hit.userData = { room: i, prod: n }; hits.push(hit);
     }
   });
 });
 
+// ---------- highlight: one product at a time glows, lifts and twinkles ----------
+const LIT_S = 2.8, uT = { value: 0 }, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const glowTex = ctex(256, 256, (g) => { const d = g.createRadialGradient(128, 128, 0, 128, 128, 128); d.addColorStop(0, 'rgba(255,255,255,1)'); d.addColorStop(0.45, 'rgba(255,255,255,.62)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 256, 256); });
+const magic = (parent, w, h, d, n, size) => {
+  const glow = plane(parent, w, h, flat({ map: glowTex, transparent: true, depthWrite: false }), 0, h / 2, -d);
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), seed = new Float32Array(n);
+  for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * w * 0.92; pos[i * 3 + 1] = Math.random() * h; pos[i * 3 + 2] = i % 3 ? d : -d * 0.8; seed[i] = Math.random(); }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { t: uT, a: { value: 1 }, px: { value: 1 }, h: { value: h } },
+    vertexShader: `attribute float seed;uniform float t,px,h;varying float tw;varying vec3 col;
+void main(){vec3 p=position;p.y=mod(p.y-t*(.09+.1*seed)*h,h);p.x+=sin(t*1.3+seed*40.)*.03*h;tw=pow(.5+.5*sin(t*(3.+4.*seed)+seed*60.),2.)*smoothstep(0.,.12,p.y/h)*(1.-smoothstep(.86,1.,p.y/h));
+col=seed<.55?vec3(1.):seed<.8?vec3(1.,.72,.12):vec3(.55,.83,1.);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*(.5+.8*fract(seed*7.))*(.55+.45*tw)/-m.z;}`,
+    fragmentShader: `uniform float a;varying float tw;varying vec3 col;
+void main(){vec2 p=abs(gl_PointCoord-.5)*2.;float r=length(p),star=(1.-smoothstep(0.,.09,p.x*p.y*4.))*(1.-smoothstep(.25,1.,r)),core=1.-smoothstep(.12,.34,r),halo=(1.-smoothstep(0.,1.,r))*.3;gl_FragColor=vec4(col,clamp(star+core+halo,0.,1.)*tw*a);
+#include <colorspace_fragment>
+}`
+  });
+  const pts = new THREE.Points(geo, mat); pts.renderOrder = 5; pts.frustumCulled = false; parent.add(pts);
+  return (color, a, pxScale) => { glow.material.color.set(color); glow.material.opacity = Math.min(1, a); mat.uniforms.a.value = a; mat.uniforms.px.value = size * pxScale; };
+};
+const fx = new THREE.Group(); scene.add(fx); const fxSet = magic(fx, 1.12, 0.66, 0.13, 80, 0.15);
+let lit = 0, litT = 0;
+
+// ---------- the lit product again, large and turning on a stand ----------
+const spin = new THREE.Scene(), sCam = new THREE.PerspectiveCamera(26, 1, 0.1, 20), turn = new THREE.Group(), stand = std('#fff'), spinV = $('#spinV'); spin.add(turn);
+spin.add(new THREE.HemisphereLight(0xffffff, 0xd9c7b4, 2.1)); const sKey = new THREE.DirectionalLight(0xffffff, 1.6); sKey.position.set(1.5, 3, 4); spin.add(sKey);
+cyl(spin, 0.5, 0.54, 0.09, stand, -0.11, 56); cyl(spin, 0.51, 0.51, 0.018, flat({ color: '#f5d784' }), -0.019, 56);
+const back = new THREE.Group(); spin.add(back); const backSet = magic(back, 1.5, 1.3, 0.55, 60, 0.19);
+sCam.position.set(0, 0.95, 3.35); sCam.lookAt(0, 0.5, 0);
+const setLit = (n) => {
+  lit = n; litT = 0; const r = ROOMS[cur], p = r.p[n]; turn.clear(); const o = p.obj.clone(); o.scale.copy(p.k); o.position.set(0, 0, 0); o.rotation.y = 0;
+  const bb = new THREE.Box3().setFromObject(o), s = bb.getSize(V()), c = bb.getCenter(V()), k = Math.min(0.98 / s.y, 0.98 / Math.hypot(s.x, s.z)); o.scale.multiplyScalar(k); o.position.set(-c.x * k, -bb.min.y * k, -c.z * k); turn.add(o);
+  stand.color.set(r.c); $('#spin b').replaceChildren(p.t, Object.assign(document.createElement('i'), { textContent: 'Tap to see it' }));
+};
+$('#spin').onclick = () => open({ room: cur, prod: lit });
+let spinR = null;
+const drawAll = () => {
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.autoClear = true; renderer.render(scene, camera);
+  const b = spinR; renderer.autoClear = false; renderer.setViewport(b.x, H - b.bottom, b.width, b.height); renderer.setScissor(b.x, H - b.bottom, b.width, b.height); renderer.setScissorTest(true); renderer.clearDepth(); renderer.render(spin, sCam);
+};
+
 // ---------- camera: frame the sign and the whole shelf at any screen shape ----------
 let cur = 0, yaw = 0, pitch = 0, from = null, tw = 1, W = 1, H = 1;
 const pose = { x: 0, back: 0 };
 const bars = () => ({ top: $('#top').getBoundingClientRect().bottom, bot: innerHeight - $('#nav').getBoundingClientRect().top });
 let dist = 5, midY = 1.9;
+const mq = $('#mq'), small = () => innerWidth < 800, side = () => (document.body.classList.contains('mqoff') ? 0 : mq.offsetWidth + (small() ? 14 : 32));
 const fit = () => {
   W = innerWidth; H = innerHeight; renderer.setSize(W, H, false); camera.aspect = W / H;
-  const { top, bot } = bars(), free = Math.max(0.4, (H - top - bot) / H), vt = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-  const needH = 3.9, needW = 2.8; dist = Math.max(needH / (2 * vt * free), needW / (2 * vt * camera.aspect));
+  const { top, bot } = bars(), wide = W / H > 1.15, low = wide ? 0 : clamp(H * 0.17, 104, 170), shift = wide ? 0 : side(), free = Math.max(0.4, (H - top - bot - low) / H), vt = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+  const needH = 3.9, needW = 2.8; dist = Math.max(needH / (2 * vt * free), needW / (2 * vt * camera.aspect * (W - shift) / W));
+  camera.setViewOffset(W, H, shift / 2, 0, W, H); // centre the room in the space left of the marquee
+  mq.style.top = top + 'px'; mq.style.height = H - top - bot + 'px';
   camera.updateProjectionMatrix();
-  midY = 1.88 + ((bot - top) / H) * -vt * dist; // centre the room in the space between the bars
+  midY = 1.88 + ((bot + low - top) / H) * -vt * dist; // centre the room in the space between the bars
+  const sp = $('#spin'), room = W / 2 - 1.36 * H / (2 * vt * dist), boxW = Math.min(320, room - 16); sp.classList.toggle('low', !wide); // room: free width left of the shelf
+  spinV.style.width = spinV.style.height = (wide ? Math.min(300, boxW - 8, (H - top - bot) * 0.62) : low) + 'px';
+  sp.style.cssText = wide ? `width:${boxW}px;left:${(room - boxW) / 2}px;top:${(top + H - bot) / 2}px;transform:translateY(-50%)` : `left:4px;bottom:${bot}px;max-width:${W - side() - 8}px`;
+  spinR = spinV.getBoundingClientRect();
 };
 const SHELF_Z = -RD + 0.38;
 const place = () => {
@@ -114,14 +163,21 @@ const place = () => {
 const names = $('#list');
 ROOMS.forEach((r, i) => { const b = document.createElement('button'); b.style.cssText = `--c:${r.c};--k:${r.ink}`; b.innerHTML = `<b>${r.name}</b><i>${r.brand}</i>`; b.onclick = () => { go(i); $('#rooms').close(); }; names.append(b); });
 const log = (n, p) => window.gtag && gtag('event', n, p);
+const showStars = (on) => { document.body.classList.toggle('mqoff', !on); fit(); };
 const go = (i, now) => {
+  if (!now && small()) showStars(false);
   cur = (i + ROOMS.length) % ROOMS.length; const r = ROOMS[cur]; from = { x: pose.x }; tw = now ? 1 : 0; if (now) pose.x = cur * STEP;
-  yaw = pitch = 0; $('#where').innerHTML = `<b>${r.name}</b><i>Room ${cur + 1} of ${ROOMS.length}</i>`; document.documentElement.style.setProperty('--c', r.c); document.documentElement.style.setProperty('--k', r.ink);
+  yaw = pitch = 0; setLit(0); $('#where').innerHTML = `<b>${r.name}</b><i>Room ${cur + 1} of ${ROOMS.length}</i>`; document.documentElement.style.setProperty('--c', r.c); document.documentElement.style.setProperty('--k', r.ink);
   history.replaceState(null, '', '#' + r.id); log('room_view', { room: r.id });
 };
 const step = (dt) => {
   if (tw < 1) { tw = Math.min(1, tw + dt / 0.9); const k = tw * tw * (3 - 2 * tw); pose.x = from.x + (cur * STEP - from.x) * k; pose.back = Math.sin(Math.PI * k) * 1.3; }
-  const a = performance.now() / 1000; ROOMS[cur].p.forEach((p, i) => { p.obj.rotation.y = Math.sin(a * 1.1 + i) * 0.16; });
+  const a = performance.now() / 1000; if (!CALM) uT.value += dt;
+  if (tw === 1 && !document.querySelector('dialog[open]')) { litT += dt; if (litT > LIT_S) setLit((lit + 1) % 4); }
+  const R0 = ROOMS[cur], on = clamp(Math.min(litT, LIT_S - litT) / 0.35, 0, 1), up = on * on * (3 - 2 * on);
+  R0.p.forEach((p, i) => { const e = i === lit ? up : 0; p.obj.rotation.y = Math.sin(a * 1.1 + i) * 0.16; p.obj.scale.copy(p.k).multiplyScalar(1 + 0.03 * e); p.obj.position.y = p.y + 0.17 + 0.012 * e; });
+  fx.position.set(cur * STEP + R0.p[lit].x, R0.p[lit].y + 0.16, SZ); const dpr = renderer.getPixelRatio(); fxSet(R0.c, up * (0.88 + 0.12 * Math.sin(a * 5)), H * dpr / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))));
+  if (!CALM) turn.rotation.y += dt * 1.5; backSet(R0.c, 0.55, spinR.height * dpr / (2 * Math.tan(THREE.MathUtils.degToRad(13))));
   rooms.forEach((g, i) => { g.visible = i === cur || (tw < 1 && Math.abs(g.position.x - pose.x) < STEP * (1 + Math.ceil(camera.aspect * 1.4))); }); // only the current room at rest, so no neighbour's sign is cut by the screen edge
   scene.background.lerp(new THREE.Color(ROOMS[cur].wall).lerp(new THREE.Color('#ffffff'), 0.45), tw < 1 ? 0.12 : 1);
   place();
@@ -133,7 +189,7 @@ let CRED = {}; fetch('./credits.json').then((x) => x.json()).then((x) => { x.for
 const open = ({ room, prod, photo }) => {
   const r = ROOMS[room]; $('#cb').style.cssText = `--c:${r.c};--k:${r.ink}`;
   if (prod != null) {
-    const p = r.p[prod]; $('#cImg').hidden = true; $('#cT').textContent = p.t; $('#cS').textContent = `${r.brand} · ${r.name}`; $('#cN').textContent = r.id === 'hailey' ? 'Rhode is sold on Amazon by outside sellers. Check the seller and price before you buy.' : 'Shape shown is a stand-in. See real photos, price and seller on Amazon.';
+    const p = r.p[prod]; if (room === cur) setLit(prod); $('#cImg').hidden = true; $('#cT').textContent = p.t; $('#cS').textContent = `${r.brand} · ${r.name}`; $('#cN').textContent = r.id === 'hailey' ? 'Rhode is sold on Amazon by outside sellers. Check the seller and price before you buy.' : 'Shape shown is a stand-in. See real photos, price and seller on Amazon.';
     const a = $('#cA'); a.hidden = false; a.href = p.url; a.onclick = () => log('buy_click', { room: r.id, item: p.t, store: 'amazon' });
   } else {
     const f = `${r.id}-${photo + 1}.jpg`, c = CRED[f]; $('#cImg').hidden = false; $('#cImg').src = './photos/' + f; $('#cImg').alt = r.name; $('#cT').textContent = r.name; $('#cS').textContent = r.brand; $('#cA').hidden = true; $('#cN').textContent = c ? `Photo: ${c.by}, ${c.lic}. Background changed.` : '';
@@ -148,15 +204,28 @@ addEventListener('keydown', (e) => { if (document.querySelector('dialog[open]'))
 const ray = new THREE.Raycaster(); let dn = null;
 const pick = (x, y) => { ray.setFromCamera(new THREE.Vector2((x / W) * 2 - 1, 1 - (y / H) * 2), camera); const h = ray.intersectObjects(hits.filter((o) => o.userData.room === cur))[0]; return h && h.object.userData; };
 canvas.addEventListener('pointerdown', (e) => { dn = { x: e.clientX, y: e.clientY, t: performance.now(), yaw, pitch }; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (!dn) { canvas.style.cursor = pick(e.clientX, e.clientY) ? 'pointer' : 'grab'; return; } yaw = clamp(dn.yaw - (e.clientX - dn.x) / W * 1.6, -0.7, 0.7); pitch = clamp(dn.pitch + (e.clientY - dn.y) / H * 1.2, -0.5, 0.5); });
+canvas.addEventListener('pointermove', (e) => { if (!dn) { const h = pick(e.clientX, e.clientY); canvas.style.cursor = h ? 'pointer' : 'grab'; if (h && h.prod != null) { if (h.prod !== lit) setLit(h.prod); else litT = Math.min(litT, LIT_S / 2); } return; } yaw = clamp(dn.yaw - (e.clientX - dn.x) / W * 1.6, -0.7, 0.7); pitch = clamp(dn.pitch + (e.clientY - dn.y) / H * 1.2, -0.5, 0.5); });
 canvas.addEventListener('pointerup', (e) => { if (!dn) return; const dx = e.clientX - dn.x, d = Math.hypot(dx, e.clientY - dn.y), q = performance.now() - dn.t; dn = null; if (d < 8) { const h = pick(e.clientX, e.clientY); if (h) open(h); } else if (q < 350 && Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); });
 canvas.addEventListener('pointercancel', () => { dn = null; });
+
+// ---------- marquee: the book first, then every star; the second copy makes the loop seamless ----------
+const BOOK = 'https://www.etsy.com/listing/4649287824/celebrity-brands-shopping-book-11-stars';
+for (const copy of [0, 1]) [null, ...ROOMS].forEach((r, i) => {
+  const a = document.createElement('a'); a.draggable = false; if (copy) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
+  a.style.cssText = r ? `--c:${r.c};--k:${r.ink}` : '--c:#FFD23F;--k:#2A1033'; a.href = r ? '#' + r.id : BOOK;
+  a.innerHTML = r ? `<img src="./photos/${r.id}-1.jpg" width="600" height="750" alt=""><b>${r.name}</b>` : '<img src="./book/pages/01.jpg" width="850" height="1100" alt=""><b>Get the book</b>';
+  if (r) a.onclick = (e) => { e.preventDefault(); a.blur(); log('marquee_click', { room: r.id }); go(i - 1); };
+  else { a.target = '_blank'; a.rel = 'noopener'; a.onclick = () => log('buy_click', { item: 'Famous Faves book', store: 'etsy' }); }
+  mq.firstElementChild.append(a);
+});
+$('#mqT').onclick = () => showStars(true);
 
 addEventListener('resize', fit);
 const start = Math.max(0, ROOMS.findIndex((r) => '#' + r.id === location.hash));
 document.fonts.load('40px Anton').finally(() => {});
 fit(); go(start, true);
-const draw = () => { step(1 / 60); renderer.render(scene, camera); };
+const draw = () => { step(1 / 60); drawAll(); };
 window.__go = (i) => { go(i, true); fit(); draw(); }; window.__draw = draw; window.__pick = pick;
-if (!CAPTURE) { let last = performance.now(); renderer.setAnimationLoop((t) => { step(Math.min(0.05, (t - last) / 1000)); last = t; renderer.render(scene, camera); }); } else draw();
+if (!CAPTURE) { let last = performance.now(); renderer.setAnimationLoop((t) => { step(Math.min(0.05, (t - last) / 1000)); last = t; drawAll(); }); } else draw();
+window.__step = (s) => { for (let i = 0; i < s * 60; i++) step(1 / 60); drawAll(); }; window.__lit = () => lit;
 window.__ready = true;

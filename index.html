@@ -29,14 +29,28 @@ dialog{border:0;border-radius:20px;padding:0;margin:auto;width:min(92vw,420px);m
 .x{display:block;width:100%;background:#f1e9df;border-radius:12px;padding:13px;margin-top:10px;font-weight:600}
 #list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#list button{background:var(--c);color:var(--k);border-radius:12px;padding:11px 8px;min-width:0}#list b{display:block;font:400 17px/1.2 Anton,Impact,sans-serif;text-transform:uppercase}#list i{font-style:normal;font-size:13px}
 #cred{font-size:13px;padding-left:18px;margin-top:8px}#cred li{margin-bottom:6px;overflow-wrap:anywhere}
+#mq{position:fixed;z-index:2;right:calc(8px + env(safe-area-inset-right));width:92px;overflow:hidden;border-radius:14px;transition:transform .45s,visibility .45s}
+#mq div{display:flow-root;animation:mq 50s linear 1.2s infinite}#mq:hover div,#mq:focus-within div,#mq:active div{animation-play-state:paused}@keyframes mq{to{transform:translateY(-50%)}}
+#mq a{display:block;background:var(--c);color:var(--k);border-radius:12px;overflow:hidden;margin-bottom:8px;text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}#mq img{display:block;width:100%;height:auto}
+#mq b{display:block;font:400 15px/1.2 Anton,Impact,sans-serif;text-transform:uppercase;padding:6px 4px 7px}
+#spin{position:fixed;z-index:1;background:none;display:flex;flex-direction:column;align-items:center;padding:0;text-align:center}#spinV{display:block;flex:none}
+#spin b{display:block;background:var(--c);color:var(--k);border-radius:12px;padding:8px 14px;font:400 22px/1.2 Anton,Impact,sans-serif;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
+#spin i{display:block;font:400 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:none;margin-top:2px}
+#spin.low{flex-direction:row;gap:4px}#spin.low b{font-size:16px;padding:8px 11px;min-width:0}
+#mqT{position:fixed;z-index:2;right:0;top:50%;transform:translateY(-50%);background:var(--c);color:var(--k);border-radius:12px 0 0 12px;padding:14px 9px;writing-mode:vertical-rl;font:400 17px/1.2 Anton,Impact,sans-serif;text-transform:uppercase}
+body:not(.mqoff) #mqT{display:none}.mqoff #mq{transform:translateX(130%);visibility:hidden}
+@media(min-width:800px){#mq{right:24px;width:150px}#mq a{margin-bottom:12px}#mq b{font-size:20px;padding:8px 6px 9px}}
+@media(prefers-reduced-motion:reduce){#mq{overflow-y:auto}#mq div{animation:none}}
 </style></head><body>
 <canvas id="c" aria-label="3D shop with one room per celebrity"></canvas>
 <header id="top"><a href="book/">Book</a><h1>Famous Faves</h1><button id="info">Info</button></header>
 <nav id="nav"><div><button id="prev" aria-label="Previous room">&#8592;</button><button id="where" aria-label="Choose a room"></button><button id="next" aria-label="Next room">&#8594;</button></div>
 <small>Tap a product to see it on Amazon.</small></nav>
+<button id="spin"><span id="spinV"></span><b></b></button>
+<aside id="mq" aria-label="Jump to a star"><div></div></aside><button id="mqT">Stars</button>
 <dialog id="card"><div id="cb"><div class="in"><img id="cImg" alt="" hidden><h2 id="cT"></h2><p id="cS"></p><a id="cA" target="_blank" rel="noopener sponsored">See it on Amazon</a><p id="cN"></p><button class="x">Keep browsing</button></div></div></dialog>
 <dialog id="rooms"><div class="in"><h2>Pick a room</h2><div id="list"></div><button class="x">Close</button></div></dialog>
 <dialog id="about"><div class="in"><h2>About this shop</h2><p>This is an independent shop. It is not run, sponsored or endorsed by any celebrity or brand shown here. Product shapes are stand-ins. Real photos, prices and sellers are on Amazon.</p><p><b>Photo credits.</b> Backgrounds were changed and photos were cropped.</p><ul id="cred"></ul><button class="x">Close</button></div></dialog>
 <script>fetch('./credits.json').then(r=>r.json()).then(c=>{const u=document.getElementById('cred');c.forEach(x=>{const li=document.createElement('li'),a=document.createElement('a'),l=document.createElement('a');a.href=x.page;a.textContent=decodeURIComponent(x.page.split('File:')[1]).replace(/_/g,' ');l.href=x.licurl;l.textContent=x.lic;li.append(a,' by '+x.by+', ',l);u.append(li)})})</script>
-<script type="module" src="./celebs.js?v=1"></script>
+<script type="module" src="./celebs.js?v=2"></script>
 </body></html>
