@@ -18,3 +18,4 @@ Post in number order. Each folder has the video (no sound) and `caption.txt`.
 | 12 | [12-gym-looks](12-gym-looks) | gym looks |
 | 13 | [13-where-stars-eat](13-where-stars-eat) | - |
 | 14 | [14-whose-dogs-are-these](14-whose-dogs-are-these) | - |
+| 15 | [15-easy-game-inspired-baking](15-easy-game-inspired-baking) | Easy game-inspired baking ideas |
