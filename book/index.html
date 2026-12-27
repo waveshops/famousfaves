@@ -75,6 +75,6 @@ if(BUY_URL){hero.href=BUY_URL;const a=document.createElement('a');a.className='b
 else document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const b=new URLSearchParams({'entry.1089583856':'famousfaves.com/book (Famous Faves book)','entry.541169971':document.getElementById('em').value.trim(),'entry.344141900':'Get the book','entry.2051276665':'unspecified','entry.2023649576':location.href});
 fetch('https://docs.google.com/forms/d/e/1FAIpQLSdHYqYHi-xvhZg_N5Dc9O-GdTRaXY07ySxpsCauV4vqslWvXQ/formResponse',{method:'POST',mode:'no-cors',body:b,keepalive:true}).then(()=>{log('generate_lead',{action_choice:'Get the book'});document.getElementById('offer').hidden=true;document.getElementById('ok').hidden=false}).catch(()=>alert('That did not send. Please try again.'))});
 </script>
-<script type="module">import{fillShelf}from'../books.js';fillShelf(document.getElementById('shelf'),log,'faves')</script>
+<script type="module">import{fillShelf}from'../books.js?v=bake1';fillShelf(document.getElementById('shelf'),log,'faves')</script>
 <script type="module" src="../js/bookad.js?v=1"></script>
 </body></html>

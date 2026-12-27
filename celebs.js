@@ -1,7 +1,7 @@
 // Celebrity Brand Rooms: one room per celebrity along a gallery. ?capture skips the render loop (window.__draw renders one frame).
 import * as THREE from 'three';
 import { ROOMS } from './rooms.js?v=shelf1';
-import { fillShelf } from './books.js';
+import { fillShelf } from './books.js?v=bake1';
 
 const $ = (s) => document.querySelector(s), canvas = $('#c'), CAPTURE = new URLSearchParams(location.search).has('capture');
 const FONT = 'Anton,Impact,sans-serif', BODY = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -198,7 +198,10 @@ const open = ({ room, prod, photo }) => {
   card.showModal();
 };
 for (const d of document.querySelectorAll('dialog')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.x')) d.close(); }); }
-$('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1); $('#where').onclick = () => $('#rooms').showModal(); fillShelf($('#shelf'), log); $('#shop').onclick = () => { $('#books').showModal(); log('books_open', {}); }; $('#info').onclick = () => $('#about').showModal();
+$('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1); $('#where').onclick = () => $('#rooms').showModal(); fillShelf($('#shelf'), log); const openBooks = () => { $('#books').showModal(); log('books_open', {}); }; $('#shop').onclick = openBooks;
+const linked = /^#book-[\w-]+$/.test(location.hash) && $(location.hash); // famousfaves.com/#book-baking opens the shelf at that book
+if (linked) { openBooks(); linked.scrollIntoView({ block: 'center' }); }
+$('#info').onclick = () => $('#about').showModal();
 addEventListener('keydown', (e) => { if (document.querySelector('dialog[open]')) return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
 
 // ---------- drag to look, swipe to change room, tap to shop ----------
