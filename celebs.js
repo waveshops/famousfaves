@@ -209,7 +209,7 @@ canvas.addEventListener('pointerup', (e) => { if (!dn) return; const dx = e.clie
 canvas.addEventListener('pointercancel', () => { dn = null; });
 
 // ---------- marquee: the book first, then every star; the second copy makes the loop seamless ----------
-const BOOK = 'https://www.etsy.com/listing/4649287824/celebrity-brands-shopping-book-11-stars';
+const BOOK = 'https://www.etsy.com/listing/4649578056/celebrity-brands-shopping-book-11-stars';
 for (const copy of [0, 1]) [null, ...ROOMS].forEach((r, i) => {
   const a = document.createElement('a'); a.draggable = false; if (copy) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
   a.style.cssText = r ? `--c:${r.c};--k:${r.ink}` : '--c:#FFD23F;--k:#2A1033'; a.href = r ? '#' + r.id : BOOK;

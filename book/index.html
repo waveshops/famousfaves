@@ -44,7 +44,7 @@ html:not(.capture) #stage{height:calc(100vh - 82px - env(safe-area-inset-bottom)
 </style>
 <script>if(/[?&]capture\b/.test(location.search))document.documentElement.classList.add('capture')</script>
 </head><body>
-<div id="bar"><a class="btn" href="https://www.etsy.com/listing/4649287824/celebrity-brands-shopping-book-11-stars">Buy the book on Etsy</a></div>
+<div id="bar"><a class="btn" href="https://www.etsy.com/listing/4649578056/celebrity-brands-shopping-book-11-stars">Buy the book on Etsy</a></div>
 <div id="stage" data-hook="3.6" data-bg="#5A2170,#5A2170,#42271a,#42271a,#851242,#851242,#7c2c1a,#7c2c1a,#68091a,#68091a,#063a79,#063a79,#422e81,#422e81,#1d4d13,#1d4d13,#371445,#371445,#132a40,#132a40,#044a4a,#044a4a,#967103,#967103,#5A2170,#5A2170"><canvas id="c" role="img" aria-label="A quick quiz, then the book flips through its pages"></canvas>
 <button id="replay">&#8635; Replay</button><div class="hk"><img src="hook/hailey.jpg" alt=""><div class="q d">$1 billion<br>brand.<br>Guess who?</div><div class="a d" style="background:#6B3F2A">Hailey<br>Bieber</div></div><div class="hk"><img src="hook/mrbeast.jpg" alt=""><div class="q d">This<br>YouTuber’s<br>chocolate?</div><div class="a d" style="background:#0B5FC4">MrBeast</div></div><div class="hk"><img src="hook/dwayne.jpg" alt=""><div class="q d">This<br>movie star’s<br>soap?</div><div class="a d" style="background:#1F4468">The Rock!</div></div>
 <div class="cap top" data-cap="1"><h1 class="d s">11 stars.<br><span class="y">44 things to buy.</span></h1></div>
@@ -63,7 +63,7 @@ html:not(.capture) #stage{height:calc(100vh - 82px - env(safe-area-inset-bottom)
 </main>
 <script>
 // Product link for every "Get the book" button. Empty = show the email form instead.
-const BUY_URL='https://www.etsy.com/listing/4649287824/celebrity-brands-shopping-book-11-stars';
+const BUY_URL='https://www.etsy.com/listing/4649578056/celebrity-brands-shopping-book-11-stars';
 const log=(n,p)=>window.gtag&&gtag('event',n,{idea_slug:'famousfaves-book',...p});
 document.querySelector('#bar a').onclick=()=>log('buy_click',{place:'bar'});
 const hero=document.querySelector('.endc .btn');hero.addEventListener('click',()=>log('cta_click',{action_choice:'Get the book'}));
