@@ -1,12 +1,14 @@
 // Book ad: the Restock Set's shelf, emptied, holding one book. The book flies to the centre, opens and shows each page for 1/3 second.
 // #stage data-pop="8-23" lifts each of those pages' top photo (photos/NN.jpg, data-popx = horizontal focus 0-1) out to near full screen, then flicks it away.
+// #stage data-hook="3" swaps the shelf for a full-screen quiz: each .hk panel shows for an equal share of that many seconds, then the book slams in over data-bg (one colour per page).
 // Used by the book pages. ?capture = frame-stepped for tools/record_tour.py.
 import * as THREE from 'three';
 
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 const stage = document.getElementById('stage'), canvas = document.getElementById('c');
 const N = 26, PAGE_S = 1 / 3, TURN_S = 0.26;
-const POP_S = 5 / 6, T_FLY = 1, FLY_S = 1, T_OPEN = 8 / 3, CLOSE_S = 0.6;
+const HOOK = +stage.dataset.hook || 0, BG = (stage.dataset.bg || '').split(',').filter(Boolean).map((c) => new THREE.Color(c));
+const POP_S = 5 / 6, T_FLY = HOOK ? HOOK - 0.1 : 1, FLY_S = HOOK ? 0.4 : 1, T_OPEN = HOOK ? HOOK + 0.75 : 8 / 3, CLOSE_S = 0.6;
 const [POP_A, POP_B] = (stage.dataset.pop || '0-0').split('-').map((x) => x - 1), POPX = (stage.dataset.popx || '').split(',').map(Number);
 const isPop = (i) => POP_A > 0 && i >= POP_A && i <= POP_B;
 const TURN = [T_OPEN]; for (let i = 1; i < N; i++) TURN.push(TURN[i - 1] + (isPop(i) ? POP_S : PAGE_S));
@@ -47,6 +49,7 @@ const PH = 0.385, PW = PH * 8.5 / 11, BT = 0.007, SEG = 14, GAP = 0.0011;
 const loader = new THREE.TextureLoader();
 const image = (url) => new Promise((ok) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
 const page = (i) => image(`./pages/${String(i + 1).padStart(2, '0')}.jpg`);
+if (HOOK) scene.children.forEach((o) => { if (o.isMesh) o.visible = false; });
 const book = new THREE.Group(); scene.add(book);
 const block = new THREE.Mesh(new THREE.BoxGeometry(PW - 0.002, PH - 0.003, BT), flat({ color: 0xe9e4d8 })); block.position.set(PW / 2, 0, -BT / 2 - GAP * 3); book.add(block);
 const leaves = [];
@@ -90,13 +93,18 @@ const layout = () => {
   midP.copy(at(0.86, 0.6, -0.07)); endP.copy(at(0.6, 0.44, 0.04));
   dim.quaternion.copy(camera.quaternion); dim.position.copy(camera.localToWorld(V(0, 0, -(camera.position.distanceTo(endP) + 0.3))));
 };
+if (HOOK) dim.visible = false;
 new ResizeObserver(layout).observe(stage); layout();
 
-const caps = [...document.querySelectorAll('[data-cap]')], bar = document.getElementById('prog');
+const caps = [...document.querySelectorAll('[data-cap]')], bar = document.getElementById('prog'), panels = [...document.querySelectorAll('.hk')];
 let t = 0, done = false;
 const update = (dt) => {
   t += dt;
-  const k = clamp((t - T_FLY) / FLY_S), e = smooth(k), ck = clamp((t - T_CLOSE) / CLOSE_S), c = smooth(ck);
+  if (HOOK) {
+    const n = panels.length, s = HOOK / n, i = Math.floor(t / s); shelfP.copy(camera.localToWorld(V(-PW * 0.5, -1.6, -1.1)));
+    panels.forEach((el, j) => { const u = (t - j * s) / s; el.classList.toggle('on', i === j); el.classList.toggle('ans', u > 0.52); el.style.setProperty('--z', 1.04 + 0.1 * clamp(u)); });
+  }
+  const k = clamp((t - T_FLY) / FLY_S), e = HOOK ? 1 - (1 - k) ** 3 : smooth(k), ck = clamp((t - T_CLOSE) / CLOSE_S), c = smooth(ck);
   book.position.lerpVectors(shelfP, midP, e).lerp(endP, c); if (t > 0.5 && t < T_FLY) book.position.y += 0.006 * Math.max(0, Math.sin((t - 0.5) * 12));
   book.position.z += Math.sin(Math.PI * k) * 0.12;
   spin.setFromEuler(eul.set(0, Math.sin(Math.PI * k) * -0.75 + (ck >= 1 ? Math.sin((t - T_CLOSE - CLOSE_S) * 1.8) * 0.13 : 0), 0));
@@ -108,15 +116,16 @@ const update = (dt) => {
     const p = closing ? (i ? 0 : 1 - c) : i < N - 1 ? smooth(clamp((t - TURN[i]) / TURN_S)) : 0;
     bend(L, p, (p > 0.5 ? i - cur + 3 : cur - i + 1) * GAP);
   });
+  if (BG.length) scene.background.lerp(BG[Math.min(cur, BG.length - 1)], clamp(dt * 14));
   popCard(closing ? 0 : cur > 0 && t < TURN[cur - 1] + 0.1 && isPop(cur - 1) ? cur - 1 : cur); stage.classList.toggle('pop', POP_A > 0 && !closing && t > TURN[POP_A - 1]);
-  const phase = t < T_OPEN ? 0 : t < T_CLOSE ? 1 : 2;
-  caps.forEach((el) => el.classList.toggle('on', +el.dataset.cap === phase)); if (bar) bar.style.width = clamp((t - T_OPEN) / (T_CLOSE - T_OPEN)) * 100 + '%';
+  const phase = t < (HOOK || T_OPEN) ? 0 : t < T_CLOSE ? 1 : 2;
+  caps.forEach((el) => el.classList.toggle('on', +el.dataset.cap === phase && !(HOOK && phase === 1 && t < T_OPEN && el.classList.contains('low')))); if (bar) bar.style.width = clamp((t - T_OPEN) / (T_CLOSE - T_OPEN)) * 100 + '%';
   if (t > T_END) done = true;
 };
 const load = async (i) => { const tx = await page(i); if (tx) { leaves[i].front.map = tx; leaves[i].front.needsUpdate = true; renderer.initTexture(tx); } };
 await load(0);
 const rest = Promise.all(Array.from({ length: N - 1 }, (_, i) => load(i + 1)).concat(Array.from({ length: POP_A > 0 ? POP_B - POP_A + 1 : 0 }, async (_, k) => { const i = POP_A + k, tx = await image(`./photos/${String(i + 1).padStart(2, '0')}.jpg`); if (tx) { cards[i] = tx; renderer.initTexture(tx); } })));
-const reset = () => { t = 0; done = false; update(0); };
+const reset = () => { t = 0; done = false; if (BG.length) scene.background.copy(BG[0]); update(0); };
 reset(); renderer.render(scene, camera); stage.classList.add('ready');
 if (CAPTURE) {
   await rest;
