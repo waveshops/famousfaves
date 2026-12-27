@@ -36,9 +36,15 @@ footer{font-size:13px;color:#5b5548;text-align:center}footer a{color:inherit}
 .hk .q{position:absolute;left:0;right:0;top:9%;font-size:17cqw;line-height:1.05;text-shadow:0 1cqw 0 #0008,0 0 7cqw #000b}.hk .a{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%) rotate(-5deg) scale(0);font-size:20cqw;line-height:1.02;padding:3cqw 6cqw;border:1.6cqw solid #fff;border-radius:5cqw;white-space:nowrap}.hk.ans .a{transform:translate(-50%,-50%) rotate(-5deg)}
 html:not(.capture) .hk .a{transition:transform .12s}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:9px}.who a{border-radius:14px;padding:12px 14px;text-decoration:none;font-size:15px;min-width:0}.who b{display:block;font:400 20px/1.2 Anton,Impact,sans-serif;text-transform:uppercase}
+#bar{position:fixed;z-index:50;left:0;right:0;bottom:0;background:var(--k);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+#bar .btn{width:min(100%,440px)}
+html:not(.capture) #stage{height:calc(100vh - 82px - env(safe-area-inset-bottom));height:calc(100svh - 82px - env(safe-area-inset-bottom))}html:not(.capture) .endc .btn{display:none}body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(min-width:700px){html:not(.capture) #stage{height:min(100vh - 114px,956px);margin-top:16px}}
+.capture #bar{display:none}.capture body{padding:0}
 </style>
 <script>if(/[?&]capture\b/.test(location.search))document.documentElement.classList.add('capture')</script>
 </head><body>
+<div id="bar"><a class="btn" href="https://www.etsy.com/listing/4649287824/celebrity-brands-shopping-book-11-stars">Buy the book on Etsy</a></div>
 <div id="stage" data-hook="3.6" data-bg="#5A2170,#5A2170,#42271a,#42271a,#851242,#851242,#7c2c1a,#7c2c1a,#68091a,#68091a,#063a79,#063a79,#422e81,#422e81,#1d4d13,#1d4d13,#371445,#371445,#132a40,#132a40,#044a4a,#044a4a,#967103,#967103,#5A2170,#5A2170"><canvas id="c" role="img" aria-label="A quick quiz, then the book flips through its pages"></canvas>
 <button id="replay">&#8635; Replay</button><div class="hk"><img src="hook/hailey.jpg" alt=""><div class="q d">$1 billion<br>brand.<br>Guess who?</div><div class="a d" style="background:#6B3F2A">Hailey<br>Bieber</div></div><div class="hk"><img src="hook/mrbeast.jpg" alt=""><div class="q d">This<br>YouTuber’s<br>chocolate?</div><div class="a d" style="background:#0B5FC4">MrBeast</div></div><div class="hk"><img src="hook/dwayne.jpg" alt=""><div class="q d">This<br>movie star’s<br>soap?</div><div class="a d" style="background:#1F4468">The Rock!</div></div>
 <div class="cap top" data-cap="1"><h1 class="d s">11 stars.<br><span class="y">44 things to buy.</span></h1></div>
@@ -59,6 +65,7 @@ html:not(.capture) .hk .a{transition:transform .12s}
 // Product link for every "Get the book" button. Empty = show the email form instead.
 const BUY_URL='https://www.etsy.com/listing/4649287824/celebrity-brands-shopping-book-11-stars';
 const log=(n,p)=>window.gtag&&gtag('event',n,{idea_slug:'famousfaves-book',...p});
+document.querySelector('#bar a').onclick=()=>log('buy_click',{place:'bar'});
 const hero=document.querySelector('.endc .btn');hero.addEventListener('click',()=>log('cta_click',{action_choice:'Get the book'}));
 if(BUY_URL){hero.href=BUY_URL;const a=document.createElement('a');a.className='btn';a.href=BUY_URL;a.textContent='Buy it on Etsy';a.onclick=()=>log('buy_click',{});const o=document.getElementById('offer');o.innerHTML='<p style="margin-bottom:18px">Printed to order. Checkout and shipping are handled on Etsy.</p>';o.append(a)}
 else document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const b=new URLSearchParams({'entry.1089583856':'famousfaves.com/book (Famous Faves book)','entry.541169971':document.getElementById('em').value.trim(),'entry.344141900':'Get the book','entry.2051276665':'unspecified','entry.2023649576':location.href});
