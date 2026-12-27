@@ -4,7 +4,6 @@ Post in number order. Each folder has the video (no sound) and `caption.txt`.
 
 | # | Folder | Content gap phrase |
 |---|---|---|
-| 0 | [00-kim-and-kylie-same-street](00-kim-and-kylie-same-street) | - |
 | 1 | [01-lashes-and-brows](01-lashes-and-brows) | lashes and brows |
 | 2 | [02-rating-viral-self-care-hacks](02-rating-viral-self-care-hacks) | Rating viral self-care hacks |
 | 3 | [03-asmr-bites](03-asmr-bites) | ASMR bites that make food reviews pop |
