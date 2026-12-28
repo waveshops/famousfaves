@@ -227,6 +227,44 @@ for (const copy of [0, 1]) [null, ...ROOMS].forEach((r, i) => {
     d.draggable = false; mq.firstElementChild.append(d);
   }
 });
+// It scrolls by itself; hovering pauses it, and a swipe, drag or wheel moves it either way.
+{
+  const strip = mq.firstElementChild, still = matchMedia('(prefers-reduced-motion: reduce)');
+  let y = 0, v = 0, hover = false, grab = null, wait = 1200, last = performance.now();
+  const place = () => { const half = strip.offsetHeight / 2; if (half) { y = ((y % half) + half) % half; strip.style.transform = `translateY(${-y}px)`; } };
+  const tick = (now) => {
+    const dt = Math.min(50, now - last); last = now;
+    if (!grab) {
+      if (Math.abs(v) > 0.02) { y += v * dt; v *= Math.exp(-dt / 280); wait = 900; }
+      else if (wait > 0) wait -= dt;
+      else if (!hover && !still.matches && !mq.querySelector(':focus-visible')) y += (strip.offsetHeight / 2 / 50000) * dt;
+      place();
+    }
+    requestAnimationFrame(tick);
+  };
+  mq.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+  mq.addEventListener('pointerleave', () => { hover = false; });
+  mq.addEventListener('pointerdown', (e) => { if (e.button || grab) return; v = 0; grab = { id: e.pointerId, from: e.clientY, y, at: e.clientY, t: performance.now(), moved: false }; });
+  addEventListener('pointermove', (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (!grab.moved && Math.abs(e.clientY - grab.from) < 7) return;
+    grab.moved = true; mq.classList.add('drag');
+    const now = performance.now(), dt = Math.max(1, now - grab.t); v = v * 0.6 + ((grab.at - e.clientY) / dt) * 0.4; grab.at = e.clientY; grab.t = now;
+    y = grab.y + grab.from - e.clientY; place();
+  });
+  const drop = (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    if (performance.now() - grab.t > 90) v = 0;
+    v = clamp(v, -3, 3); wait = 900; mq.classList.remove('drag');
+    if (grab.moved) { const stop = (c) => { c.preventDefault(); c.stopPropagation(); }; mq.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => mq.removeEventListener('click', stop, true), 60); }
+    grab = null;
+  };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  mq.addEventListener('dragstart', (e) => e.preventDefault());
+  mq.addEventListener('wheel', (e) => { e.preventDefault(); v = 0; wait = 900; y += e.deltaY * (e.deltaMode === 1 ? 16 : 1); place(); }, { passive: false });
+  mq.addEventListener('focusin', (e) => { if (!e.target.matches(':focus-visible')) return; mq.scrollTop = 0; y = Math.max(0, e.target.offsetTop - strip.offsetTop - 8); place(); });
+  requestAnimationFrame(tick);
+}
 $('#mqT').onclick = () => showStars(true);
 
 addEventListener('resize', fit);
