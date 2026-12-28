@@ -1,6 +1,6 @@
 // Celebrity Brand Rooms: one room per celebrity along a gallery. ?capture skips the render loop (window.__draw renders one frame).
 import * as THREE from 'three';
-import { ROOMS } from './rooms.js?v=shelf1';
+import { ROOMS } from './rooms.js?v=amzimg1';
 import { fillShelf } from './books.js?v=bake1';
 
 const $ = (s) => document.querySelector(s), canvas = $('#c'), CAPTURE = new URLSearchParams(location.search).has('capture');
@@ -190,7 +190,7 @@ let CRED = {}; fetch('./credits.json').then((x) => x.json()).then((x) => { x.for
 const open = ({ room, prod, photo }) => {
   const r = ROOMS[room]; $('#cb').style.cssText = `--c:${r.c};--k:${r.ink}`;
   if (prod != null) {
-    const p = r.p[prod]; if (room === cur) setLit(prod); $('#cImg').hidden = true; $('#cT').textContent = p.t; $('#cS').textContent = `${r.brand} · ${r.name}`; $('#cN').textContent = r.id === 'hailey' ? 'Rhode is sold on Amazon by outside sellers. Check the seller and price before you buy.' : 'Shape shown is a stand-in. See real photos, price and seller on Amazon.';
+    const p = r.p[prod]; if (room === cur) setLit(prod); const im = $('#cImg'); im.hidden = !p.img; if (p.img) { im.src = p.img; im.alt = p.t; } $('#cT').textContent = p.t; $('#cS').textContent = `${r.brand} · ${r.name}`; $('#cN').textContent = r.id === 'hailey' ? 'Rhode is sold on Amazon by outside sellers. Check the seller and price before you buy.' : p.img ? 'Photo from Amazon. See price and seller on Amazon.' : 'Shape shown is a stand-in. See real photos, price and seller on Amazon.';
     const a = $('#cA'); a.hidden = false; a.href = p.url; a.onclick = () => log('buy_click', { room: r.id, item: p.t, store: 'amazon' });
   } else {
     const f = `${r.id}-${photo + 1}.jpg`, c = CRED[f]; $('#cImg').hidden = false; $('#cImg').src = './photos/' + f; $('#cImg').alt = r.name; $('#cT').textContent = r.name; $('#cS').textContent = r.brand; $('#cA').hidden = true; $('#cN').textContent = c ? `Photo: ${c.by}, ${c.lic}. Background changed.` : '';
