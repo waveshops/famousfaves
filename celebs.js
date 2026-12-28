@@ -212,7 +212,7 @@ canvas.addEventListener('pointermove', (e) => { if (!dn) { const h = pick(e.clie
 canvas.addEventListener('pointerup', (e) => { if (!dn) return; const dx = e.clientX - dn.x, d = Math.hypot(dx, e.clientY - dn.y), q = performance.now() - dn.t; dn = null; if (d < 8) { const h = pick(e.clientX, e.clientY); if (h) open(h); } else if (q < 350 && Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); });
 canvas.addEventListener('pointercancel', () => { dn = null; });
 
-// ---------- marquee: the book first, then every star; the second copy makes the loop seamless ----------
+// ---------- marquee: the book, the Dress like them page, then every star; the second copy makes the loop seamless ----------
 const BOOK = 'https://www.etsy.com/listing/4649578056/celebrity-brands-shopping-book-11-stars';
 for (const copy of [0, 1]) [null, ...ROOMS].forEach((r, i) => {
   const a = document.createElement('a'); a.draggable = false; if (copy) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
@@ -221,6 +221,11 @@ for (const copy of [0, 1]) [null, ...ROOMS].forEach((r, i) => {
   if (r) a.onclick = (e) => { e.preventDefault(); a.blur(); log('marquee_click', { room: r.id }); go(i - 1); };
   else { a.target = '_blank'; a.rel = 'noopener'; a.onclick = () => log('buy_click', { item: 'Famous Faves book', store: 'etsy' }); }
   mq.firstElementChild.append(a);
+  if (!r) {
+    const d = a.cloneNode(); d.removeAttribute('target'); d.style.cssText = '--c:#FF5C8A;--k:#2A1033'; d.href = './dress-like-them/';
+    d.innerHTML = '<img src="./dress-like-them/tile.jpg" width="600" height="750" alt=""><b>Dress like them</b>'; d.onclick = () => log('marquee_click', { page: 'dress-like-them' });
+    d.draggable = false; mq.firstElementChild.append(d);
+  }
 });
 $('#mqT').onclick = () => showStars(true);
 
