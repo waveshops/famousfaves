@@ -20,3 +20,4 @@ Post in number order. Each folder has the video (no sound) and `caption.txt`.
 | 14 | [14-whose-dogs-are-these](14-whose-dogs-are-these) | - |
 | 15 | [15-easy-game-inspired-baking](15-easy-game-inspired-baking) | Easy game-inspired baking ideas |
 | 16 | [16-dress-like-them](16-dress-like-them) | - |
+| 17 | [17-kardashian-looks](17-kardashian-looks) | - |
