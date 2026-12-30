@@ -212,8 +212,13 @@ canvas.addEventListener('pointermove', (e) => { if (!dn) { const h = pick(e.clie
 canvas.addEventListener('pointerup', (e) => { if (!dn) return; const dx = e.clientX - dn.x, d = Math.hypot(dx, e.clientY - dn.y), q = performance.now() - dn.t; dn = null; if (d < 8) { const h = pick(e.clientX, e.clientY); if (h) open(h); } else if (q < 350 && Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); });
 canvas.addEventListener('pointercancel', () => { dn = null; });
 
-// ---------- marquee: the book, the Dress like them page, then every star; the second copy makes the loop seamless ----------
+// ---------- marquee: the book, featured look pages, then every star; the second copy makes the loop seamless ----------
 const BOOK = 'https://www.etsy.com/listing/4649578056/celebrity-brands-shopping-book-11-stars';
+const PAGES = [
+  ['./dress-like-them/', './dress-like-them/tile.jpg', 'Dress like them', '--c:#FF5C8A;--k:#2A1033', 'dress-like-them'],
+  ['./paris-supernatural/', './paris-supernatural/tile.jpg', 'Paris @ Supernatural', '--c:#163B4D;--k:#fff', 'paris-supernatural'],
+  ['./kardashian-looks/', './kardashian-looks/tile.jpg', 'Kardashian looks', '--c:#2A5C45;--k:#fff', 'kardashian-looks'],
+];
 for (const copy of [0, 1]) [null, ...ROOMS].forEach((r, i) => {
   const a = document.createElement('a'); a.draggable = false; if (copy) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
   a.style.cssText = r ? `--c:${r.c};--k:${r.ink}` : '--c:#FFD23F;--k:#2A1033'; a.href = r ? '#' + r.id : BOOK;
@@ -222,9 +227,11 @@ for (const copy of [0, 1]) [null, ...ROOMS].forEach((r, i) => {
   else { a.target = '_blank'; a.rel = 'noopener'; a.onclick = () => log('buy_click', { item: 'Famous Faves book', store: 'etsy' }); }
   mq.firstElementChild.append(a);
   if (!r) {
-    const d = a.cloneNode(); d.removeAttribute('target'); d.style.cssText = '--c:#FF5C8A;--k:#2A1033'; d.href = './dress-like-them/';
-    d.innerHTML = '<img src="./dress-like-them/tile.jpg" width="600" height="750" alt=""><b>Dress like them</b>'; d.onclick = () => log('marquee_click', { page: 'dress-like-them' });
-    d.draggable = false; mq.firstElementChild.append(d);
+    PAGES.forEach(([href, img, label, style, page]) => {
+      const d = a.cloneNode(); d.removeAttribute('target'); d.removeAttribute('rel'); d.style.cssText = style; d.href = href;
+      d.innerHTML = `<img src="${img}" width="600" height="750" alt=""><b>${label}</b>`; d.onclick = () => log('marquee_click', { page });
+      d.draggable = false; mq.firstElementChild.append(d);
+    });
   }
 });
 // It scrolls by itself; hovering pauses it, and a swipe, drag or wheel moves it either way.
